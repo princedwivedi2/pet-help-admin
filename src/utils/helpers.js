@@ -22,16 +22,15 @@ export function formatDateTime(dateStr) {
 
 export function statusVariant(status) {
   const map = {
-    active: 'danger',
-    responding: 'warning',
-    resolved: 'success',
-    cancelled: 'default',
     pending: 'warning',
+    acknowledged: 'info',
+    in_progress: 'danger',
+    completed: 'success',
+    cancelled: 'default',
     approved: 'success',
     rejected: 'danger',
     suspended: 'danger',
     confirmed: 'info',
-    completed: 'success',
     no_show: 'default',
     published: 'success',
     draft: 'default',
