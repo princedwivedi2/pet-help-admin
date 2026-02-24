@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 640px;
+}
+
+.section {
+  width: 100%;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+
+.success {
+  font-size: var(--font-sm);
+  color: var(--color-success);
+}
+
+.error {
+  font-size: var(--font-sm);
+  color: var(--color-danger);
+}
