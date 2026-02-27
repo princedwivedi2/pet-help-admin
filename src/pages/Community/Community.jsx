@@ -34,16 +34,19 @@ export default function Community() {
 function TopicsPanel() {
   const [topics, setTopics] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
 
   const fetchTopics = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const res = await communityService.getTopics({ page, per_page: 15 });
       setTopics(res.data?.topics || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setTopics([]);
+      setError(err?.response?.data?.message || 'Failed to load topics');
     } finally {
       setLoading(false);
     }
@@ -77,7 +80,9 @@ function TopicsPanel() {
   ];
 
   return (
-    <Card noPadding>
+    <>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
+      <Card noPadding>
       <Table columns={columns} data={topics} loading={loading} keyField="id" />
       <Pagination
         currentPage={pagination.current_page}
@@ -85,6 +90,7 @@ function TopicsPanel() {
         onPageChange={(p) => fetchTopics(p)}
       />
     </Card>
+    </>
   );
 }
 
@@ -92,17 +98,20 @@ function TopicsPanel() {
 function PostsPanel() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
   const [deleteConfirm, setDeleteConfirm] = useState({ open: false, id: null });
 
   const fetchPosts = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const res = await communityService.getPosts({ page, per_page: 15 });
       setPosts(res.data?.posts || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setPosts([]);
+      setError(err?.response?.data?.message || 'Failed to load posts');
     } finally {
       setLoading(false);
     }
@@ -117,8 +126,8 @@ function PostsPanel() {
       await communityService.deletePost(deleteConfirm.id);
       setDeleteConfirm({ open: false, id: null });
       fetchPosts(pagination.current_page);
-    } catch {
-      // handle error
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to delete post');
     }
   };
 
@@ -161,6 +170,7 @@ function PostsPanel() {
 
   return (
     <>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <Card noPadding>
         <Table columns={columns} data={posts} loading={loading} keyField="id" />
         <Pagination
@@ -186,17 +196,20 @@ function PostsPanel() {
 function ReportsPanel() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
   const [selected, setSelected] = useState(null);
 
   const fetchReports = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const res = await communityService.getReports({ page, per_page: 15 });
       setReports(res.data?.reports || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setReports([]);
+      setError(err?.response?.data?.message || 'Failed to load reports');
     } finally {
       setLoading(false);
     }
@@ -209,11 +222,11 @@ function ReportsPanel() {
   const handleResolve = async (reportUuid, action) => {
     try {
       const status = action === 'remove_content' ? 'reviewed' : 'dismissed';
-      await communityService.resolveReport(reportUuid, { status });
+      await communityService.reviewReport(reportUuid, { status });
       setSelected(null);
       fetchReports(pagination.current_page);
-    } catch {
-      // handle error
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to resolve report');
     }
   };
 
@@ -256,6 +269,7 @@ function ReportsPanel() {
 
   return (
     <>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <Card noPadding>
         <Table columns={columns} data={reports} loading={loading} keyField="id" />
         <Pagination

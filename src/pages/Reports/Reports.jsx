@@ -14,6 +14,7 @@ import styles from './Reports.module.css';
 export default function Reports() {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
   const [selected, setSelected] = useState(null);
@@ -22,13 +23,15 @@ export default function Reports() {
   const fetchReports = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const params = { page, per_page: 20 };
       if (statusFilter) params.status = statusFilter;
       const res = await communityService.getReports(params);
       setReports(res.data?.reports || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setReports([]);
+      setError(err?.response?.data?.message || 'Failed to load reports');
     } finally {
       setLoading(false);
     }
@@ -42,11 +45,11 @@ export default function Reports() {
     try {
       setActionLoading(true);
       const status = action === 'remove_content' ? 'reviewed' : 'dismissed';
-      await communityService.resolveReport(reportUuid, { status });
+      await communityService.reviewReport(reportUuid, { status });
       setSelected(null);
       fetchReports(pagination.current_page);
-    } catch {
-      // handle error
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to process report action');
     } finally {
       setActionLoading(false);
     }
@@ -109,6 +112,7 @@ export default function Reports() {
 
   return (
     <div className={styles.page}>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <div className={styles.toolbar}>
         <select
           className={styles.select}

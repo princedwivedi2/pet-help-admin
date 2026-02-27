@@ -34,9 +34,9 @@ const communityService = {
     return api.put(`/admin/community/reports/${uuid}`, data);
   },
 
-  // Alias used by Community.jsx and Reports.jsx
-  resolveReport(uuid, data) {
-    return api.put(`/admin/community/reports/${uuid}`, data);
+  // Replies
+  deleteReply(uuid) {
+    return api.delete(`/admin/community/replies/${uuid}`);
   },
 };
 

@@ -12,6 +12,7 @@ export default function Dashboard() {
   const [chartData, setChartData] = useState([]);
   const [recentActivity, setRecentActivity] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -44,7 +45,8 @@ export default function Dashboard() {
             type: item.type,
           }))
         );
-      } catch {
+      } catch (err) {
+        setError(err?.response?.data?.message || 'Failed to load dashboard data');
         // fallback
         setStats({
           total_users: 0,
@@ -81,6 +83,7 @@ export default function Dashboard() {
 
   return (
     <div className={styles.page}>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <div className={styles.statsGrid}>
         <Card
           title="Total Users"

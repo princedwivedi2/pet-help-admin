@@ -11,19 +11,22 @@ import styles from './Pets.module.css';
 export default function Pets() {
   const [pets, setPets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
 
   const fetchPets = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const params = { page, per_page: 20 };
       if (search) params.search = search;
       const res = await petService.getAll(params);
       setPets(res.data?.pets || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setPets([]);
+      setError(err?.response?.data?.message || 'Failed to load pets');
     } finally {
       setLoading(false);
     }
@@ -81,6 +84,7 @@ export default function Pets() {
 
   return (
     <div className={styles.page}>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <div className={styles.toolbar}>
         <SearchBar
           value={search}

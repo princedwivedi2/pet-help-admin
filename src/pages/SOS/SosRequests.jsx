@@ -14,6 +14,7 @@ import styles from './SosRequests.module.css';
 export default function SosRequests() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
@@ -22,14 +23,16 @@ export default function SosRequests() {
   const fetchRequests = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const params = { page, per_page: 20 };
       if (statusFilter) params.status = statusFilter;
       if (search) params.search = search;
       const res = await sosService.getAll(params);
       setRequests(res.data?.sos_requests || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setRequests([]);
+      setError(err?.response?.data?.message || 'Failed to load SOS requests');
     } finally {
       setLoading(false);
     }
@@ -102,6 +105,7 @@ export default function SosRequests() {
 
   return (
     <div className={styles.page}>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <div className={styles.toolbar}>
         <SearchBar
           value={search}

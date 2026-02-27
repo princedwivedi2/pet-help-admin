@@ -22,6 +22,7 @@ const STATUS_TABS = [
 export default function Vets() {
   const [vets, setVets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
   const [confirmAction, setConfirmAction] = useState({
@@ -35,13 +36,15 @@ export default function Vets() {
   const fetchVets = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const params = { page, per_page: 20 };
       if (activeTab !== 'all') params.status = activeTab;
       const res = await vetService.getAll(params);
       setVets(res.data?.vets || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setVets([]);
+      setError(err?.response?.data?.message || 'Failed to load vets');
     } finally {
       setLoading(false);
     }
@@ -65,8 +68,8 @@ export default function Vets() {
       }
       setConfirmAction({ open: false, vet: null, action: '', reason: '' });
       fetchVets(pagination.current_page);
-    } catch {
-      // handle error
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to perform vet action');
     }
   };
 
@@ -78,8 +81,9 @@ export default function Vets() {
         vet,
         history: res.data?.history || [],
       });
-    } catch {
+    } catch (err) {
       setHistoryModal({ open: true, vet, history: [] });
+      setError(err?.response?.data?.message || 'Failed to load vet history');
     }
   };
 
@@ -164,6 +168,7 @@ export default function Vets() {
 
   return (
     <div className={styles.page}>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <Tabs tabs={STATUS_TABS} activeTab={activeTab} onChange={setActiveTab} />
 
       <Card noPadding>

@@ -16,6 +16,7 @@ import styles from './Users.module.css';
 export default function Users() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
@@ -25,14 +26,16 @@ export default function Users() {
   const fetchUsers = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const params = { page, per_page: 20 };
       if (search) params.search = search;
       if (roleFilter) params.role = roleFilter;
       const res = await userService.getAll(params);
       setUsers(res.data?.users || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setUsers([]);
+      setError(err?.response?.data?.message || 'Failed to load users');
     } finally {
       setLoading(false);
     }
@@ -48,8 +51,8 @@ export default function Users() {
       await userService.updateRole(roleModal.user.id, roleModal.role);
       setRoleModal({ open: false, user: null, role: '' });
       fetchUsers(pagination.current_page);
-    } catch {
-      // handle error
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to change user role');
     }
   };
 
@@ -113,6 +116,7 @@ export default function Users() {
 
   return (
     <div className={styles.page}>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <div className={styles.toolbar}>
         <SearchBar
           value={search}

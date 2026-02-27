@@ -35,17 +35,20 @@ export default function Blog() {
 function PostsPanel() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
   const [deleteId, setDeleteId] = useState(null);
 
   const fetchPosts = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const res = await blogService.getPosts({ page, per_page: 15 });
       setPosts(res.data?.posts || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setPosts([]);
+      setError(err?.response?.data?.message || 'Failed to load posts');
     } finally {
       setLoading(false);
     }
@@ -60,8 +63,8 @@ function PostsPanel() {
       await blogService.deletePost(deleteId);
       setDeleteId(null);
       fetchPosts(pagination.current_page);
-    } catch {
-      // handle
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to delete post');
     }
   };
 
@@ -113,6 +116,7 @@ function PostsPanel() {
 
   return (
     <>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <Card noPadding>
         <Table columns={columns} data={posts} loading={loading} keyField="id" />
         <Pagination
@@ -138,6 +142,7 @@ function PostsPanel() {
 function CategoriesPanel() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [editModal, setEditModal] = useState({ open: false, category: null });
   const [form, setForm] = useState({ name: '', description: '' });
   const [deleteId, setDeleteId] = useState(null);
@@ -145,10 +150,12 @@ function CategoriesPanel() {
   const fetchCategories = useCallback(async () => {
     try {
       setLoading(true);
+      setError('');
       const res = await blogService.getCategories();
       setCategories(res.data?.categories || []);
-    } catch {
+    } catch (err) {
       setCategories([]);
+      setError(err?.response?.data?.message || 'Failed to load categories');
     } finally {
       setLoading(false);
     }
@@ -177,8 +184,8 @@ function CategoriesPanel() {
       }
       setEditModal({ open: false, category: null });
       fetchCategories();
-    } catch {
-      // handle
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to save category');
     }
   };
 
@@ -187,8 +194,8 @@ function CategoriesPanel() {
       await blogService.deleteCategory(deleteId);
       setDeleteId(null);
       fetchCategories();
-    } catch {
-      // handle
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to delete category');
     }
   };
 
@@ -219,6 +226,7 @@ function CategoriesPanel() {
 
   return (
     <>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <div className={styles.panelHeader}>
         <Button variant="primary" size="sm" onClick={openCreate}>
           Add Category
@@ -283,14 +291,17 @@ function CategoriesPanel() {
 function TagsPanel() {
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const fetchTags = useCallback(async () => {
     try {
       setLoading(true);
+      setError('');
       const res = await blogService.getTags();
       setTags(res.data?.tags || []);
-    } catch {
+    } catch (err) {
       setTags([]);
+      setError(err?.response?.data?.message || 'Failed to load tags');
     } finally {
       setLoading(false);
     }
@@ -315,8 +326,11 @@ function TagsPanel() {
   ];
 
   return (
-    <Card noPadding>
-      <Table columns={columns} data={tags} loading={loading} keyField="id" />
-    </Card>
+    <>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
+      <Card noPadding>
+        <Table columns={columns} data={tags} loading={loading} keyField="id" />
+      </Card>
+    </>
   );
 }

@@ -13,6 +13,7 @@ import styles from './Appointments.module.css';
 export default function Appointments() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
   const [selected, setSelected] = useState(null);
@@ -21,13 +22,15 @@ export default function Appointments() {
   const fetchAppointments = useCallback(async (page = 1) => {
     try {
       setLoading(true);
+      setError('');
       const params = { page, per_page: 20 };
       if (statusFilter) params.status = statusFilter;
       const res = await appointmentService.getAll(params);
       setAppointments(res.data?.appointments || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
-    } catch {
+    } catch (err) {
       setAppointments([]);
+      setError(err?.response?.data?.message || 'Failed to load appointments');
     } finally {
       setLoading(false);
     }
@@ -43,8 +46,8 @@ export default function Appointments() {
       await appointmentService.updateStatus(appointment.uuid, { status: newStatus });
       fetchAppointments(pagination.current_page);
       setSelected(null);
-    } catch {
-      // handle error
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to update appointment status');
     } finally {
       setActionLoading(false);
     }
@@ -104,6 +107,7 @@ export default function Appointments() {
 
   return (
     <div className={styles.page}>
+      {error && <div className={styles.error || 'error'}>{error}</div>}
       <div className={styles.toolbar}>
         <select
           className={styles.select}
