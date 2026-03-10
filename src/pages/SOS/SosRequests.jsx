@@ -43,11 +43,6 @@ export default function SosRequests() {
     return () => clearTimeout(timer);
   }, [fetchRequests]);
 
-  const priorityVariant = (level) => {
-    const map = { critical: 'danger', high: 'warning', medium: 'info', low: 'default' };
-    return map[level] || 'default';
-  };
-
   const columns = [
     {
       key: 'id',
@@ -64,18 +59,6 @@ export default function SosRequests() {
       key: 'emergency_type',
       label: 'Emergency',
       render: (val) => val || '—',
-    },
-    {
-      key: 'priority',
-      label: 'Priority',
-      render: (val) =>
-        val ? (
-          <Badge variant={priorityVariant(val)} size="sm">
-            {capitalize(val)}
-          </Badge>
-        ) : (
-          '—'
-        ),
     },
     {
       key: 'status',
@@ -154,18 +137,6 @@ export default function SosRequests() {
                   <Badge variant={statusVariant(selected.status)}>
                     {capitalize(selected.status)}
                   </Badge>
-                }
-              />
-              <DetailRow
-                label="Priority"
-                value={
-                  selected.priority ? (
-                    <Badge variant={priorityVariant(selected.priority)} size="sm">
-                      {capitalize(selected.priority)}
-                    </Badge>
-                  ) : (
-                    '—'
-                  )
                 }
               />
               <DetailRow label="Created" value={formatDateTime(selected.created_at)} />

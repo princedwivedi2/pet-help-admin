@@ -31,9 +31,33 @@ export function statusVariant(status) {
     rejected: 'danger',
     suspended: 'danger',
     confirmed: 'info',
+    accepted: 'info',
     no_show: 'default',
     published: 'success',
     draft: 'default',
+    // expanded SOS
+    sos_pending: 'warning',
+    sos_accepted: 'info',
+    vet_on_the_way: 'info',
+    arrived: 'info',
+    treatment_in_progress: 'danger',
+    sos_completed: 'success',
+    sos_cancelled: 'default',
+    expired: 'default',
+    no_vet_available: 'danger',
+    // expanded appointment
+    cancelled_by_user: 'default',
+    cancelled_by_vet: 'default',
+    // payment
+    created: 'default',
+    authorized: 'info',
+    captured: 'success',
+    failed: 'danger',
+    refunded: 'warning',
+    partially_refunded: 'warning',
+    // flagged
+    flagged: 'danger',
+    resolved: 'success',
   };
   return map[status] || 'default';
 }

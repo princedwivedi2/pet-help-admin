@@ -110,6 +110,11 @@ export default function Dashboard() {
           value={stats?.total_appointments?.toLocaleString() ?? '—'}
           subtitle={`${stats?.appointments_today ?? 0} today`}
         />
+        <Card
+          title="Platform Revenue"
+          value={`Rs ${Number(stats?.platform_revenue || 0).toLocaleString('en-IN')}`}
+          subtitle={`Gross Rs ${Number(stats?.gross_revenue || 0).toLocaleString('en-IN')}`}
+        />
       </div>
 
       <div className={styles.chartsRow}>

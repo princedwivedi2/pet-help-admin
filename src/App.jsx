@@ -7,8 +7,14 @@ import Vets from './pages/Vets/Vets';
 import Pets from './pages/Pets/Pets';
 import SosRequests from './pages/SOS/SosRequests';
 import Appointments from './pages/Appointments/Appointments';
+import Payments from './pages/Payments/Payments';
+import AuditLogs from './pages/AuditLogs/AuditLogs';
+import AdBanners from './pages/AdBanners/AdBanners';
+import Subscriptions from './pages/Subscriptions/Subscriptions';
+import FlaggedReviews from './pages/FlaggedReviews/FlaggedReviews';
 import Blog from './pages/Blog/Blog';
 import Community from './pages/Community/Community';
+import Guides from './pages/Guides/Guides';
 import Reports from './pages/Reports/Reports';
 import Settings from './pages/Settings/Settings';
 import { useAuth } from './hooks/useAuth';
@@ -38,8 +44,14 @@ export default function App() {
         <Route path="pets" element={<Pets />} />
         <Route path="sos" element={<SosRequests />} />
         <Route path="appointments" element={<Appointments />} />
+        <Route path="payments" element={<Payments />} />
+        <Route path="audit-logs" element={<AuditLogs />} />
+        <Route path="ad-banners" element={<AdBanners />} />
+        <Route path="subscriptions" element={<Subscriptions />} />
+        <Route path="reviews-flagged" element={<FlaggedReviews />} />
         <Route path="blog" element={<Blog />} />
         <Route path="community" element={<Community />} />
+        <Route path="guides" element={<Guides />} />
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<Settings />} />
       </Route>

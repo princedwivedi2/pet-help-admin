@@ -16,6 +16,7 @@ const STATUS_TABS = [
   { key: 'all', label: 'All' },
   { key: 'pending', label: 'Pending' },
   { key: 'approved', label: 'Approved' },
+  { key: 'rejected', label: 'Rejected' },
   { key: 'suspended', label: 'Suspended' },
 ];
 
@@ -25,6 +26,7 @@ export default function Vets() {
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
+  const [filters, setFilters] = useState({ city: '', specialization: '', experience: '' });
   const [confirmAction, setConfirmAction] = useState({
     open: false,
     vet: null,
@@ -32,6 +34,7 @@ export default function Vets() {
     reason: '',
   });
   const [historyModal, setHistoryModal] = useState({ open: false, vet: null, history: [] });
+  const [detailModal, setDetailModal] = useState({ open: false, loading: false, vet: null, inspection: null, documents: [] });
 
   const fetchVets = useCallback(async (page = 1) => {
     try {
@@ -39,6 +42,9 @@ export default function Vets() {
       setError('');
       const params = { page, per_page: 20 };
       if (activeTab !== 'all') params.status = activeTab;
+      if (filters.city) params.city = filters.city;
+      if (filters.specialization) params.specialization = filters.specialization;
+      if (filters.experience) params.experience = Number(filters.experience);
       const res = await vetService.getAll(params);
       setVets(res.data?.vets || []);
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
@@ -48,7 +54,7 @@ export default function Vets() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab]);
+  }, [activeTab, filters]);
 
   useEffect(() => {
     fetchVets(1);
@@ -87,6 +93,23 @@ export default function Vets() {
     }
   };
 
+  const handleViewDetails = async (vet) => {
+    setDetailModal({ open: true, loading: true, vet: null, inspection: null, documents: [] });
+    try {
+      const res = await vetService.getOne(vet.uuid);
+      setDetailModal({
+        open: true,
+        loading: false,
+        vet: res.data?.vet_profile || null,
+        inspection: res.data?.inspection || null,
+        documents: res.data?.documents || [],
+      });
+    } catch (err) {
+      setDetailModal({ open: true, loading: false, vet: vet || null, inspection: null, documents: [] });
+      setError(err?.response?.data?.message || 'Failed to load vet details');
+    }
+  };
+
   const openAction = (vet, action) => {
     setConfirmAction({ open: true, vet, action, reason: '' });
   };
@@ -103,8 +126,13 @@ export default function Vets() {
       ),
     },
     {
-      key: 'specializations',
+      key: 'qualifications',
       label: 'Specializations',
+      render: (val, row) => row.specialization || val || '—',
+    },
+    {
+      key: 'city',
+      label: 'City',
       render: (val) => val || '—',
     },
     {
@@ -115,6 +143,11 @@ export default function Vets() {
           {capitalize(val || 'pending')}
         </Badge>
       ),
+    },
+    {
+      key: 'profile_completion_percentage',
+      label: 'Profile Completion',
+      render: (val) => `${Number(val ?? 0)}%`,
     },
     {
       key: 'created_at',
@@ -152,6 +185,9 @@ export default function Vets() {
             <Button size="sm" variant="ghost" onClick={() => handleViewHistory(row)}>
               History
             </Button>
+            <Button size="sm" variant="ghost" onClick={() => handleViewDetails(row)}>
+              Details
+            </Button>
           </div>
         );
       },
@@ -170,6 +206,30 @@ export default function Vets() {
     <div className={styles.page}>
       {error && <div className={styles.error || 'error'}>{error}</div>}
       <Tabs tabs={STATUS_TABS} activeTab={activeTab} onChange={setActiveTab} />
+
+      <Card>
+        <div className={styles.filterRow}>
+          <FormInput
+            label="City"
+            value={filters.city}
+            onChange={(e) => setFilters((prev) => ({ ...prev, city: e.target.value }))}
+            placeholder="e.g. New York"
+          />
+          <FormInput
+            label="Specialization"
+            value={filters.specialization}
+            onChange={(e) => setFilters((prev) => ({ ...prev, specialization: e.target.value }))}
+            placeholder="e.g. Emergency"
+          />
+          <FormInput
+            label="Min Experience (Years)"
+            type="number"
+            min="0"
+            value={filters.experience}
+            onChange={(e) => setFilters((prev) => ({ ...prev, experience: e.target.value }))}
+          />
+        </div>
+      </Card>
 
       <Card noPadding>
         <Table columns={columns} data={vets} loading={loading} keyField="uuid" />
@@ -256,6 +316,72 @@ export default function Vets() {
                 )}
               </div>
             ))}
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={detailModal.open}
+        onClose={() => setDetailModal({ open: false, loading: false, vet: null, inspection: null, documents: [] })}
+        title={`Vet Inspection — ${detailModal.vet?.vet_name || detailModal.vet?.clinic_name || ''}`}
+      >
+        {detailModal.loading ? (
+          <p className={styles.noHistory}>Loading vet details...</p>
+        ) : !detailModal.vet ? (
+          <p className={styles.noHistory}>No details available.</p>
+        ) : (
+          <div className={styles.inspectBlock}>
+            {detailModal.vet?.profile_photo && (
+              <div className={styles.inspectPhoto}>
+                <img src={detailModal.vet.profile_photo} alt={detailModal.vet.vet_name || 'Vet'} className={styles.vetPhoto} />
+              </div>
+            )}
+            <div className={styles.inspectGrid}>
+              <div><strong>Status:</strong> {detailModal.inspection?.verification_status || detailModal.vet?.vet_status || '—'}</div>
+              <div><strong>Vet Status:</strong> {detailModal.inspection?.vet_status || detailModal.vet?.vet_status || '—'}</div>
+              <div><strong>Availability:</strong> {(detailModal.vet?.availability_status || 'offline').replace('_', ' ')}</div>
+              <div><strong>Last Login:</strong> {formatDate(detailModal.inspection?.last_login)}</div>
+              <div><strong>Account Created:</strong> {formatDate(detailModal.inspection?.account_created_at)}</div>
+              <div><strong>Profile Updated:</strong> {formatDate(detailModal.inspection?.profile_updated_at)}</div>
+              <div><strong>City:</strong> {detailModal.inspection?.location?.city || detailModal.vet?.city || '—'}</div>
+              <div><strong>Coordinates:</strong> {detailModal.inspection?.location?.latitude ?? '—'}, {detailModal.inspection?.location?.longitude ?? '—'}</div>
+              <div><strong>Distance from Center:</strong> {detailModal.inspection?.location?.distance_from_city_center_km != null ? `${detailModal.inspection.location.distance_from_city_center_km} km` : '—'}</div>
+              <div><strong>Appointments:</strong> {detailModal.inspection?.stats?.appointments_total ?? 0}</div>
+              <div><strong>Total Consultations:</strong> {detailModal.inspection?.stats?.total_consultations ?? 0}</div>
+              <div><strong>Ratings:</strong> {detailModal.inspection?.stats?.ratings_average ?? 0} ({detailModal.inspection?.stats?.ratings_count ?? 0})</div>
+              <div><strong>SOS Responses:</strong> {detailModal.inspection?.stats?.sos_responses ?? 0}</div>
+              <div><strong>Revenue:</strong> Rs {Number(detailModal.inspection?.stats?.revenue_generated || 0).toLocaleString('en-IN')}</div>
+              <div><strong>Profile Completion:</strong> {Number(detailModal.inspection?.profile_completion_percentage ?? detailModal.profile_completion_percentage ?? 0)}%</div>
+            </div>
+            {Array.isArray(detailModal.inspection?.missing_fields) && detailModal.inspection.missing_fields.length > 0 && (
+              <div>
+                <strong>Missing Fields</strong>
+                <div className={styles.docList}>
+                  {detailModal.inspection.missing_fields.map((field) => (
+                    <span key={field} className={styles.docLink}>{field}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {detailModal.inspection?.location?.map_url && (
+              <a className={styles.mapLink} href={detailModal.inspection.location.map_url} target="_blank" rel="noreferrer">
+                Open Clinic Location Map
+              </a>
+            )}
+            <div>
+              <strong>Verification Documents</strong>
+              {detailModal.documents.length === 0 ? (
+                <p className={styles.noHistory}>No documents uploaded.</p>
+              ) : (
+                <div className={styles.docList}>
+                  {detailModal.documents.map((doc, idx) => (
+                    <a key={`${doc.type}-${idx}`} href={doc.url} target="_blank" rel="noreferrer" className={styles.docLink}>
+                      {doc.type}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </Modal>

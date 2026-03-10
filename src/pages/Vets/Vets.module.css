@@ -19,6 +19,12 @@
   flex-wrap: wrap;
 }
 
+.filterRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
 .confirmBody {
   display: flex;
   flex-direction: column;
@@ -64,4 +70,59 @@
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
   margin-top: 4px;
+}
+
+.inspectBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.inspectPhoto {
+  text-align: center;
+}
+
+.vetPhoto {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-border-light);
+}
+
+.inspectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  font-size: var(--font-sm);
+}
+
+.mapLink {
+  color: var(--color-primary);
+  font-size: var(--font-sm);
+  text-decoration: none;
+}
+
+.docList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.docLink {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  font-size: var(--font-xs);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 768px) {
+  .filterRow,
+  .inspectGrid {
+    grid-template-columns: 1fr;
+  }
 }

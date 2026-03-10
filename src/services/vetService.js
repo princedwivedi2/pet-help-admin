@@ -14,11 +14,11 @@ const vetService = {
   },
 
   approve(uuid, data = {}) {
-    return api.put(`/admin/vets/${uuid}/approve`, data);
+    return api.patch(`/admin/vets/${uuid}/approve`, data);
   },
 
   reject(uuid, data) {
-    return api.put(`/admin/vets/${uuid}/reject`, data);
+    return api.patch(`/admin/vets/${uuid}/reject`, data);
   },
 
   verify(uuid, data) {
@@ -26,11 +26,15 @@ const vetService = {
   },
 
   suspend(uuid, reason) {
-    return api.put(`/admin/vets/${uuid}/suspend`, { reason });
+    return api.patch(`/admin/vets/${uuid}/suspend`, { reason });
   },
 
   reactivate(uuid, reason) {
-    return api.put(`/admin/vets/${uuid}/reactivate`, { reason });
+    return api.patch(`/admin/vets/${uuid}/reactivate`, { reason });
+  },
+
+  requestMoreInfo(uuid, reason) {
+    return api.patch(`/admin/vets/${uuid}/request-info`, { reason });
   },
 
   getHistory(uuid) {

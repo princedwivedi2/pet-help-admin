@@ -17,7 +17,6 @@ export default function Appointments() {
   const [statusFilter, setStatusFilter] = useState('');
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
   const [selected, setSelected] = useState(null);
-  const [actionLoading, setActionLoading] = useState(false);
 
   const fetchAppointments = useCallback(async (page = 1) => {
     try {
@@ -39,19 +38,6 @@ export default function Appointments() {
   useEffect(() => {
     fetchAppointments(1);
   }, [fetchAppointments]);
-
-  const handleStatusUpdate = async (appointment, newStatus) => {
-    try {
-      setActionLoading(true);
-      await appointmentService.updateStatus(appointment.uuid, { status: newStatus });
-      fetchAppointments(pagination.current_page);
-      setSelected(null);
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to update appointment status');
-    } finally {
-      setActionLoading(false);
-    }
-  };
 
   const columns = [
     {
@@ -145,36 +131,6 @@ export default function Appointments() {
         footer={
           selected && (
             <div className={styles.modalActions}>
-              {selected.status === 'pending' && (
-                <>
-                  <Button
-                    variant="success"
-                    size="sm"
-                    loading={actionLoading}
-                    onClick={() => handleStatusUpdate(selected, 'confirmed')}
-                  >
-                    Confirm
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    loading={actionLoading}
-                    onClick={() => handleStatusUpdate(selected, 'cancelled')}
-                  >
-                    Cancel
-                  </Button>
-                </>
-              )}
-              {selected.status === 'confirmed' && (
-                <Button
-                  variant="success"
-                  size="sm"
-                  loading={actionLoading}
-                  onClick={() => handleStatusUpdate(selected, 'completed')}
-                >
-                  Mark Complete
-                </Button>
-              )}
               <Button variant="secondary" onClick={() => setSelected(null)}>
                 Close
               </Button>
