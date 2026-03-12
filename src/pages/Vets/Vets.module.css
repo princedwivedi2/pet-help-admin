@@ -1,11 +1,11 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .vetName {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .vetClinic {
@@ -22,26 +22,26 @@
 .filterRow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .confirmBody {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .confirmMsg {
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .noHistory {
   font-size: var(--font-sm);
   color: var(--color-text-muted);
   text-align: center;
-  padding: 24px;
+  padding: 32px;
 }
 
 .historyList {
@@ -55,14 +55,21 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 12px;
+  padding: 14px;
   background: var(--color-bg);
   border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-light);
+  transition: background var(--transition-fast);
+}
+
+.historyItem:hover {
+  background: var(--color-bg-subtle);
 }
 
 .historyDate {
   font-size: var(--font-xs);
   color: var(--color-text-muted);
+  font-weight: 500;
 }
 
 .historyReason {
@@ -70,12 +77,13 @@
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
   margin-top: 4px;
+  line-height: 1.5;
 }
 
 .inspectBlock {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .inspectPhoto {
@@ -83,17 +91,18 @@
 }
 
 .vetPhoto {
-  width: 80px;
-  height: 80px;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid var(--color-border-light);
+  border: 3px solid var(--color-primary-light);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
 }
 
 .inspectGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 14px;
+  gap: 10px 18px;
   font-size: var(--font-sm);
 }
 
@@ -101,6 +110,12 @@
   color: var(--color-primary);
   font-size: var(--font-sm);
   text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.mapLink:hover {
+  color: var(--color-primary-dark);
 }
 
 .docList {
@@ -112,12 +127,20 @@
 
 .docLink {
   display: inline-block;
-  padding: 6px 10px;
+  padding: 7px 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   text-decoration: none;
   font-size: var(--font-xs);
-  color: var(--color-text-primary);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.docLink:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
 }
 
 @media (max-width: 768px) {

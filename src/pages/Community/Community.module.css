@@ -1,11 +1,11 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .topicTitle {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .modalActions {
@@ -17,7 +17,7 @@
 .reportDetail {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .reportRow {
@@ -27,9 +27,18 @@
 }
 
 .reportLabel {
-  width: 80px;
-  font-size: var(--font-sm);
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  width: 90px;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
   flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 640px) {
+  .reportRow {
+    flex-direction: column;
+    gap: 4px;
+  }
 }
