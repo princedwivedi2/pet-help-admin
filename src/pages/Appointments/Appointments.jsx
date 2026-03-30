@@ -57,16 +57,16 @@ export default function Appointments() {
       render: (_, row) => row.vet_profile?.vet_name || row.vet_profile?.user?.name || '—',
     },
     {
-      key: 'scheduled_at',
+      key: 'scheduled_date',
       label: 'Date',
-      render: (val) => formatDate(val),
+      render: (_, row) => formatDate(row.scheduled_at),
     },
     {
-      key: 'scheduled_at',
+      key: 'scheduled_time',
       label: 'Time',
-      render: (val) => {
-        if (!val) return '—';
-        const d = new Date(val);
+      render: (_, row) => {
+        if (!row.scheduled_at) return '—';
+        const d = new Date(row.scheduled_at);
         return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
       },
     },
