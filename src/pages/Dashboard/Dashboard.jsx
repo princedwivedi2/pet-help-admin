@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import Badge from '../../components/common/Badge/Badge';
-import Loader from '../../components/common/Loader/Loader';
+import Skeleton from '../../components/common/Skeleton/Skeleton';
 import Table from '../../components/common/Table/Table';
 import metricsService from '../../services/metricsService';
 import { capitalize } from '../../utils/helpers';
@@ -73,7 +73,34 @@ export default function Dashboard() {
     fetchAll();
   }, []);
 
-  if (loading) return <Loader fullPage />;
+  if (loading) return (
+    <div style={{ padding: '24px 0', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', padding: 20, border: '1px solid var(--color-border-light)', display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+            <Skeleton variant="circle" width="42px" height="42px" style={{ flexShrink: 0 }} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <Skeleton variant="line" width="55%" height="11px" />
+              <Skeleton variant="line" width="40%" height="20px" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', padding: 20, border: '1px solid var(--color-border-light)' }}>
+        <Skeleton variant="line" width="160px" height="16px" style={{ marginBottom: 16 }} />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 0', borderBottom: i < 5 ? '1px solid var(--color-border-light)' : 'none' }}>
+            <Skeleton variant="circle" width="32px" height="32px" style={{ flexShrink: 0 }} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <Skeleton variant="line" width="60%" height="12px" />
+              <Skeleton variant="line" width="30%" height="10px" />
+            </div>
+            <Skeleton variant="rect" width="55px" height="20px" style={{ borderRadius: 99 }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   const pendingVets = stats?.pending_vet_approvals ?? 0;
   const flaggedReviews = stats?.flagged_reviews ?? 0;
@@ -168,9 +195,27 @@ export default function Dashboard() {
     success: 'var(--color-success-light)',
   };
 
+  const summaryTiles = [
+    { label: 'Total Users', value: stats?.total_users?.toLocaleString() ?? '—', gradient: 'linear-gradient(135deg, #3b82f6, #60a5fa)', icon: '👥' },
+    { label: 'Approved Vets', value: stats?.approved_vets?.toLocaleString() ?? '—', gradient: 'linear-gradient(135deg, #0d9488, #34d399)', icon: '🩺' },
+    { label: 'Appointments', value: stats?.total_appointments?.toLocaleString() ?? '—', gradient: 'linear-gradient(135deg, #7c3aed, #a78bfa)', icon: '📅' },
+    { label: 'Revenue', value: `₹${Number(stats?.platform_revenue || 0).toLocaleString('en-IN')}`, gradient: 'linear-gradient(135deg, #f97316, #fb923c)', icon: '💰' },
+  ];
+
   return (
     <div className={styles.page}>
       {error && <div className={styles.error}>{error}</div>}
+
+      {/* Summary Strip */}
+      <motion.div className={styles.summaryStrip} initial="hidden" animate="visible" variants={stagger}>
+        {summaryTiles.map((tile) => (
+          <motion.div key={tile.label} className={styles.summaryTile} variants={fadeUp} style={{ background: tile.gradient }}>
+            <span className={styles.summaryTileIcon}>{tile.icon}</span>
+            <span className={styles.summaryTileValue}>{tile.value}</span>
+            <span className={styles.summaryTileLabel}>{tile.label}</span>
+          </motion.div>
+        ))}
+      </motion.div>
 
       {/* Section: Action Required */}
       <section className={styles.section}>

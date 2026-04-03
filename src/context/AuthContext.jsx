@@ -70,8 +70,10 @@ export function AuthProvider({ children }) {
   };
 
   useEffect(() => {
-    if (localStorage.getItem('admin_token') && !user) {
+    if (localStorage.getItem('admin_token')) {
       refreshUser();
+    } else {
+      setLoading(false);
     }
   }, []);
 

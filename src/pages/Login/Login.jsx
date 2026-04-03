@@ -102,6 +102,12 @@ export default function Login() {
               'Sign In'
             )}
           </button>
+
+          <p className={styles.forgotRow}>
+            <a href="http://localhost:3002/forgot-password" className={styles.forgotLink}>
+              Forgot password?
+            </a>
+          </p>
         </form>
       </motion.div>
     </div>

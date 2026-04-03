@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Login from './pages/Login/Login';
+import Loader from './components/common/Loader/Loader';
 import Dashboard from './pages/Dashboard/Dashboard';
 import Users from './pages/Users/Users';
 import Vets from './pages/Vets/Vets';
@@ -20,7 +21,8 @@ import Settings from './pages/Settings/Settings';
 import { useAuth } from './hooks/useAuth';
 
 function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return <Loader fullPage />;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return children;
 }

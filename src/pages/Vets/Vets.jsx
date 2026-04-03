@@ -50,7 +50,7 @@ export default function Vets() {
       setPagination(res.data?.pagination || { current_page: 1, last_page: 1 });
     } catch (err) {
       setVets([]);
-      setError(err?.response?.data?.message || 'Failed to load vets');
+      setError(err?.message || 'Failed to load vets');
     } finally {
       setLoading(false);
     }
@@ -64,9 +64,9 @@ export default function Vets() {
     const { vet, action, reason } = confirmAction;
     try {
       if (action === 'approve') {
-        await vetService.verify(vet.uuid, { action: 'approve' });
+        await vetService.approve(vet.uuid);
       } else if (action === 'reject') {
-        await vetService.verify(vet.uuid, { action: 'reject', reason });
+        await vetService.reject(vet.uuid, { reason });
       } else if (action === 'suspend') {
         await vetService.suspend(vet.uuid, reason);
       } else if (action === 'reactivate') {
@@ -75,7 +75,7 @@ export default function Vets() {
       setConfirmAction({ open: false, vet: null, action: '', reason: '' });
       fetchVets(pagination.current_page);
     } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to perform vet action');
+      setError(err?.message || 'Failed to perform vet action');
     }
   };
 
@@ -89,7 +89,7 @@ export default function Vets() {
       });
     } catch (err) {
       setHistoryModal({ open: true, vet, history: [] });
-      setError(err?.response?.data?.message || 'Failed to load vet history');
+      setError(err?.message || 'Failed to load vet history');
     }
   };
 
@@ -106,7 +106,7 @@ export default function Vets() {
       });
     } catch (err) {
       setDetailModal({ open: true, loading: false, vet: vet || null, inspection: null, documents: [] });
-      setError(err?.response?.data?.message || 'Failed to load vet details');
+      setError(err?.message || 'Failed to load vet details');
     }
   };
 
